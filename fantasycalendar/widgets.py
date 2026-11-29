@@ -11,3 +11,7 @@ class DateFormatPicker(forms.Widget):
         context = super(DateFormatPicker, self).get_context(name, value, attrs)
         context['units_and_parents'] = self.units_and_parents
         return context
+
+
+class ColorPicker(forms.Widget):
+    template_name = 'fantasycalendar/color_picker.html'

@@ -4,52 +4,53 @@ from django.utils.translation import gettext as _
 from colorfield.forms import ColorField
 
 from .models import World, Calendar, DisplayConfig, DisplayUnitConfig, DateBookmark
+from .widgets import ColorPicker
 
 
 def set_aesthetic_config_fields(fields, initial_config, required=False):
-    fields['page_header_back_color'] = ColorField(widget=forms.TextInput(attrs={'type': 'color'}),
+    fields['page_header_back_color'] = ColorField(widget=ColorPicker,
                                                   initial=initial_config.page_header_back_color,
                                                   required=required)
-    fields['page_header_text_color'] = ColorField(widget=forms.TextInput(attrs={'type': 'color'}),
+    fields['page_header_text_color'] = ColorField(widget=ColorPicker,
                                                   initial=initial_config.page_header_text_color,
                                                   required=required)
-    fields['page_body_back_color'] = ColorField(widget=forms.TextInput(attrs={'type': 'color'}),
+    fields['page_body_back_color'] = ColorField(widget=ColorPicker,
                                                 initial=initial_config.page_body_back_color,
                                                 required=required)
-    fields['page_body_header_text_color'] = ColorField(widget=forms.TextInput(attrs={'type': 'color'}),
+    fields['page_body_header_text_color'] = ColorField(widget=ColorPicker,
                                                        initial=initial_config.page_body_header_text_color,
                                                        required=required)
-    fields['page_body_body_text_color'] = ColorField(widget=forms.TextInput(attrs={'type': 'color'}),
+    fields['page_body_body_text_color'] = ColorField(widget=ColorPicker,
                                                      initial=initial_config.page_body_body_text_color,
                                                      required=required)
-    fields['page_body_header_link_color'] = ColorField(widget=forms.TextInput(attrs={'type': 'color'}),
+    fields['page_body_header_link_color'] = ColorField(widget=ColorPicker,
                                                        initial=initial_config.page_body_header_link_color,
                                                        required=required)
-    fields['page_body_body_link_color'] = ColorField(widget=forms.TextInput(attrs={'type': 'color'}),
+    fields['page_body_body_link_color'] = ColorField(widget=ColorPicker,
                                                      initial=initial_config.page_body_body_link_color,
                                                      required=required)
-    fields['calendar_back_color'] = ColorField(widget=forms.TextInput(attrs={'type': 'color'}),
+    fields['calendar_back_color'] = ColorField(widget=ColorPicker,
                                                initial=initial_config.calendar_back_color,
                                                required=required)
-    fields['calendar_label_back_color'] = ColorField(widget=forms.TextInput(attrs={'type': 'color'}),
+    fields['calendar_label_back_color'] = ColorField(widget=ColorPicker,
                                                      initial=initial_config.calendar_label_back_color,
                                                      required=required)
-    fields['calendar_label_text_color'] = ColorField(widget=forms.TextInput(attrs={'type': 'color'}),
+    fields['calendar_label_text_color'] = ColorField(widget=ColorPicker,
                                                      initial=initial_config.calendar_label_text_color,
                                                      required=required)
-    fields['calendar_label_link_color'] = ColorField(widget=forms.TextInput(attrs={'type': 'color'}),
+    fields['calendar_label_link_color'] = ColorField(widget=ColorPicker,
                                                      initial=initial_config.calendar_label_link_color,
                                                      required=required)
-    fields['calendar_item_back_color'] = ColorField(widget=forms.TextInput(attrs={'type': 'color'}),
+    fields['calendar_item_back_color'] = ColorField(widget=ColorPicker,
                                                     initial=initial_config.calendar_item_back_color,
                                                     required=required)
-    fields['calendar_item_header_text_color'] = ColorField(widget=forms.TextInput(attrs={'type': 'color'}),
+    fields['calendar_item_header_text_color'] = ColorField(widget=ColorPicker,
                                                            initial=initial_config.calendar_item_header_text_color,
                                                            required=required)
-    fields['calendar_item_body_text_color'] = ColorField(widget=forms.TextInput(attrs={'type': 'color'}),
+    fields['calendar_item_body_text_color'] = ColorField(widget=ColorPicker,
                                                          initial=initial_config.calendar_item_body_text_color,
                                                          required=required)
-    fields['calendar_loading_icon_color'] = ColorField(widget=forms.TextInput(attrs={'type': 'color'}),
+    fields['calendar_loading_icon_color'] = ColorField(widget=ColorPicker,
                                                        initial=initial_config.calendar_loading_icon_color,
                                                        required=required)
 

@@ -1,0 +1,7 @@
+<script src="//unpkg.com/alpinejs" defer></script>
+<span x-data="{ colorless: {% if not widget.value %}true{% else %}false{% endif %}, color: '{{ widget.value }}' }">
+    <label {% if widget.required %}hidden{% endif %} for="use-parent">Use Parent Color</label>
+    <input {% if widget.required %}hidden{% endif %} type="checkbox" id="use-parent" x-model="colorless">
+    <input x-cloak type="color" x-model="color" x-show="!colorless">
+    <input hidden type="text" name="{{ widget.name }}" x-model="colorless ? null : color">
+</span>
