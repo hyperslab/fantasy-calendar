@@ -510,6 +510,9 @@ class CalendarUpdateView(UserPassesTestMixin, generic.UpdateView):
             form.instance.default_display_config.default_display_unit_config = (
                 form.cleaned_data)['default_time_unit_page']
             form.instance.default_display_config.default_date_bookmark = form.cleaned_data['default_date_bookmark']
+            if form.instance.default_display_config.aesthetic_config:
+                form.instance.default_display_config.aesthetic_config.set_from_dict(form.cleaned_data)
+                form.instance.default_display_config.aesthetic_config.save()
             form.instance.default_display_config.save()
         return super(CalendarUpdateView, self).form_valid(form)
 
@@ -614,6 +617,12 @@ class DisplayConfigUpdateView(UserPassesTestMixin, generic.UpdateView):
             calendar_id=self.kwargs['calendar_key'], personal_bookmark_creator=None)
         return form
 
+    def form_valid(self, form):
+        if form.instance.aesthetic_config:
+            form.instance.aesthetic_config.set_from_dict(form.cleaned_data)
+            form.instance.aesthetic_config.save()
+        return super(DisplayConfigUpdateView, self).form_valid(form)
+
 
 class DisplayUnitConfigUpdateView(UserPassesTestMixin, generic.UpdateView):
     model = DisplayUnitConfig
@@ -664,6 +673,12 @@ class DisplayUnitConfigUpdateView(UserPassesTestMixin, generic.UpdateView):
             [x for x in form.fields['linked_instance_display_name_type'].choices
              if x[0] != DisplayUnitConfig.DisplayNameType.OTHER_FORMAT]
         return form
+
+    def form_valid(self, form):
+        if form.instance.aesthetic_config:
+            form.instance.aesthetic_config.set_from_dict(form.cleaned_data)
+            form.instance.aesthetic_config.save()
+        return super(DisplayUnitConfigUpdateView, self).form_valid(form)
 
     def get_success_url(self):
         return reverse('fantasycalendar:calendar-detail',

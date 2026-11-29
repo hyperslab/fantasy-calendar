@@ -79,7 +79,10 @@ class CalendarUpdateForm(forms.ModelForm):
                 required=False,
                 initial=self.instance.default_display_config.default_date_bookmark.pk
                     if self.instance.default_display_config.default_date_bookmark else None,
-                help_text=DisplayConfig._meta.get_field('default_date_bookmark').help_text)
+                    help_text=DisplayConfig._meta.get_field('default_date_bookmark').help_text)
+            if self.instance.default_display_config.aesthetic_config:
+                set_aesthetic_config_fields(self.fields, self.instance.default_display_config.aesthetic_config,
+                                            required=False)
 
     class Meta:
         model = Calendar
@@ -137,6 +140,11 @@ class DisplayConfigCreateForm(forms.ModelForm):
 
 
 class DisplayConfigUpdateForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(DisplayConfigUpdateForm, self).__init__(*args, **kwargs)
+        if self.instance.aesthetic_config:
+            set_aesthetic_config_fields(self.fields, self.instance.aesthetic_config, required=False)
+
     class Meta:
         model = DisplayConfig
         fields = ['display_config_name', 'default_display_unit_config', 'default_date_bookmark']
@@ -172,6 +180,11 @@ class DisplayUnitConfigCreateForm(forms.ModelForm):
 
 
 class DisplayUnitConfigUpdateForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super(DisplayUnitConfigUpdateForm, self).__init__(*args, **kwargs)
+        if self.instance.aesthetic_config:
+            set_aesthetic_config_fields(self.fields, self.instance.aesthetic_config, required=False)
+
     class Meta:
         model = DisplayUnitConfig
         fields = ['search_type', 'searchable_date_formats', 'header_display_name_type', 'header_other_date_format',
