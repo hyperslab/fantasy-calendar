@@ -491,26 +491,7 @@ class WorldUpdateView(UserPassesTestMixin, generic.UpdateView):
 
     def form_valid(self, form):
         if form.instance.aesthetic_config:
-            form.instance.aesthetic_config.page_header_back_color = form.cleaned_data['page_header_back_color']
-            form.instance.aesthetic_config.page_header_text_color = form.cleaned_data['page_header_text_color']
-            form.instance.aesthetic_config.page_body_back_color = form.cleaned_data['page_body_back_color']
-            form.instance.aesthetic_config.page_body_header_text_color = (
-                form.cleaned_data)['page_body_header_text_color']
-            form.instance.aesthetic_config.page_body_body_text_color = form.cleaned_data['page_body_body_text_color']
-            form.instance.aesthetic_config.page_body_header_link_color = (
-                form.cleaned_data)['page_body_header_link_color']
-            form.instance.aesthetic_config.page_body_body_link_color = form.cleaned_data['page_body_body_link_color']
-            form.instance.aesthetic_config.calendar_back_color = form.cleaned_data['calendar_back_color']
-            form.instance.aesthetic_config.calendar_label_back_color = form.cleaned_data['calendar_label_back_color']
-            form.instance.aesthetic_config.calendar_label_text_color = form.cleaned_data['calendar_label_text_color']
-            form.instance.aesthetic_config.calendar_label_link_color = form.cleaned_data['calendar_label_link_color']
-            form.instance.aesthetic_config.calendar_item_back_color = form.cleaned_data['calendar_item_back_color']
-            form.instance.aesthetic_config.calendar_item_header_text_color = (
-                form.cleaned_data)['calendar_item_header_text_color']
-            form.instance.aesthetic_config.calendar_item_body_text_color = (
-                form.cleaned_data)['calendar_item_body_text_color']
-            form.instance.aesthetic_config.calendar_loading_icon_color = (
-                form.cleaned_data)['calendar_loading_icon_color']
+            form.instance.aesthetic_config.set_from_dict(form.cleaned_data)
             form.instance.aesthetic_config.save()
         return super(WorldUpdateView, self).form_valid(form)
 

@@ -1924,3 +1924,20 @@ class AestheticConfig(models.Model):
             calendar_item_body_text_color='#000000',  # black
             calendar_loading_icon_color='#0000FF'  # blue
         )
+
+    def set_from_dict(self, data):
+        self.page_header_back_color = data['page_header_back_color']
+        self.page_header_text_color = data['page_header_text_color']
+        self.page_body_back_color = data['page_body_back_color']
+        self.page_body_header_text_color = data['page_body_header_text_color']
+        self.page_body_body_text_color = data['page_body_body_text_color']
+        self.page_body_header_link_color = data['page_body_header_link_color']
+        self.page_body_body_link_color = data['page_body_body_link_color']
+        self.calendar_back_color = data['calendar_back_color']
+        self.calendar_label_back_color = data['calendar_label_back_color']
+        self.calendar_label_text_color = data['calendar_label_text_color']
+        self.calendar_label_link_color = data['calendar_label_link_color']
+        self.calendar_item_back_color = data['calendar_item_back_color']
+        self.calendar_item_header_text_color = data['calendar_item_header_text_color']
+        self.calendar_item_body_text_color = data['calendar_item_body_text_color']
+        self.calendar_loading_icon_color = data['calendar_loading_icon_color']
