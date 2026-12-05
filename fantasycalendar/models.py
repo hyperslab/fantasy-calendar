@@ -1634,6 +1634,27 @@ class DisplayConfig(models.Model):
             self.aesthetic_config = aesthetic_config
             self.save()
 
+    def get_actual_aesthetic_config(self) -> 'AestheticConfig':
+        """
+        Return a fully populated aesthetic config for this display
+        config, pulling values from the world to replace null values on
+        the saved aesthetic config.
+
+        The returned aesthetic config is a new object for in-memory use
+        only and should not be saved.
+        """
+        parent_aesthetic_config = self.calendar.world.aesthetic_config
+        current_aesthetic_config = self.aesthetic_config
+        actual_aesthetic_config = AestheticConfig()
+        for field in AestheticConfig._meta.get_fields():
+            if isinstance(field, models.ManyToOneRel):  # errors if you try and set these, and we don't need them anyway
+                continue
+            real_value = getattr(current_aesthetic_config, field.name)
+            if not real_value:
+                real_value = getattr(parent_aesthetic_config, field.name)
+            setattr(actual_aesthetic_config, field.name, real_value)
+        return actual_aesthetic_config
+
 
 class DisplayUnitConfig(models.Model):
     display_config = models.ForeignKey(DisplayConfig, on_delete=models.CASCADE)
@@ -1797,6 +1818,28 @@ class DisplayUnitConfig(models.Model):
             aesthetic_config.save()
             self.aesthetic_config = aesthetic_config
             self.save()
+
+    def get_actual_aesthetic_config(self) -> 'AestheticConfig':
+        """
+        Return a fully populated aesthetic config for this display unit
+        config, pulling values from the display config and world to
+        replace null values on the saved aesthetic config, with the
+        display config having priority over the world.
+
+        The returned aesthetic config is a new object for in-memory use
+        only and should not be saved.
+        """
+        parent_aesthetic_config = self.display_config.get_actual_aesthetic_config()
+        current_aesthetic_config = self.aesthetic_config
+        actual_aesthetic_config = AestheticConfig()
+        for field in AestheticConfig._meta.get_fields():
+            if isinstance(field, models.ManyToOneRel):  # errors if you try and set these, and we don't need them anyway
+                continue
+            real_value = getattr(current_aesthetic_config, field.name)
+            if not real_value:
+                real_value = getattr(parent_aesthetic_config, field.name)
+            setattr(actual_aesthetic_config, field.name, real_value)
+        return actual_aesthetic_config
 
 
 class DateBookmark(models.Model):

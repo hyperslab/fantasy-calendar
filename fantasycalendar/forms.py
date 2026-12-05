@@ -7,52 +7,69 @@ from .models import World, Calendar, DisplayConfig, DisplayUnitConfig, DateBookm
 from .widgets import ColorPicker
 
 
-def set_aesthetic_config_fields(fields, initial_config, required=False):
-    fields['page_header_back_color'] = ColorField(widget=ColorPicker,
-                                                  initial=initial_config.page_header_back_color,
-                                                  required=required)
-    fields['page_header_text_color'] = ColorField(widget=ColorPicker,
-                                                  initial=initial_config.page_header_text_color,
-                                                  required=required)
-    fields['page_body_back_color'] = ColorField(widget=ColorPicker,
-                                                initial=initial_config.page_body_back_color,
-                                                required=required)
-    fields['page_body_header_text_color'] = ColorField(widget=ColorPicker,
-                                                       initial=initial_config.page_body_header_text_color,
-                                                       required=required)
-    fields['page_body_body_text_color'] = ColorField(widget=ColorPicker,
-                                                     initial=initial_config.page_body_body_text_color,
-                                                     required=required)
-    fields['page_body_header_link_color'] = ColorField(widget=ColorPicker,
-                                                       initial=initial_config.page_body_header_link_color,
-                                                       required=required)
-    fields['page_body_body_link_color'] = ColorField(widget=ColorPicker,
-                                                     initial=initial_config.page_body_body_link_color,
-                                                     required=required)
-    fields['calendar_back_color'] = ColorField(widget=ColorPicker,
-                                               initial=initial_config.calendar_back_color,
-                                               required=required)
-    fields['calendar_label_back_color'] = ColorField(widget=ColorPicker,
-                                                     initial=initial_config.calendar_label_back_color,
-                                                     required=required)
-    fields['calendar_label_text_color'] = ColorField(widget=ColorPicker,
-                                                     initial=initial_config.calendar_label_text_color,
-                                                     required=required)
-    fields['calendar_label_link_color'] = ColorField(widget=ColorPicker,
-                                                     initial=initial_config.calendar_label_link_color,
-                                                     required=required)
-    fields['calendar_item_back_color'] = ColorField(widget=ColorPicker,
-                                                    initial=initial_config.calendar_item_back_color,
-                                                    required=required)
-    fields['calendar_item_header_text_color'] = ColorField(widget=ColorPicker,
-                                                           initial=initial_config.calendar_item_header_text_color,
-                                                           required=required)
-    fields['calendar_item_body_text_color'] = ColorField(widget=ColorPicker,
-                                                         initial=initial_config.calendar_item_body_text_color,
-                                                         required=required)
-    fields['calendar_loading_icon_color'] = ColorField(widget=ColorPicker,
-                                                       initial=initial_config.calendar_loading_icon_color,
-                                                       required=required)
+def set_aesthetic_config_fields(fields, initial_config, parent_config=None, required=False):
+    if parent_config is None:
+        parent_config = initial_config
+    fields['page_header_back_color'] = ColorField(
+        widget=ColorPicker(parent_color=parent_config.page_header_back_color),
+        initial=initial_config.page_header_back_color,
+        required=required)
+    fields['page_header_text_color'] = ColorField(
+        widget=ColorPicker(parent_color=parent_config.page_header_text_color),
+        initial=initial_config.page_header_text_color,
+        required=required)
+    fields['page_body_back_color'] = ColorField(
+        widget=ColorPicker(parent_color=parent_config.page_body_back_color),
+        initial=initial_config.page_body_back_color,
+        required=required)
+    fields['page_body_header_text_color'] = ColorField(
+        widget=ColorPicker(parent_color=parent_config.page_body_header_text_color),
+        initial=initial_config.page_body_header_text_color,
+        required=required)
+    fields['page_body_body_text_color'] = ColorField(
+        widget=ColorPicker(parent_color=parent_config.page_body_body_text_color),
+        initial=initial_config.page_body_body_text_color,
+        required=required)
+    fields['page_body_header_link_color'] = ColorField(
+        widget=ColorPicker(parent_color=parent_config.page_body_header_link_color),
+        initial=initial_config.page_body_header_link_color,
+        required=required)
+    fields['page_body_body_link_color'] = ColorField(
+        widget=ColorPicker(parent_color=parent_config.page_body_body_link_color),
+        initial=initial_config.page_body_body_link_color,
+        required=required)
+    fields['calendar_back_color'] = ColorField(
+        widget=ColorPicker(parent_color=parent_config.calendar_back_color),
+        initial=initial_config.calendar_back_color,
+        required=required)
+    fields['calendar_label_back_color'] = ColorField(
+        widget=ColorPicker(parent_color=parent_config.calendar_label_back_color),
+        initial=initial_config.calendar_label_back_color,
+        required=required)
+    fields['calendar_label_text_color'] = ColorField(
+        widget=ColorPicker(parent_color=parent_config.calendar_label_text_color),
+        initial=initial_config.calendar_label_text_color,
+        required=required)
+    fields['calendar_label_link_color'] = ColorField(
+        widget=ColorPicker(parent_color=parent_config.calendar_label_link_color),
+        initial=initial_config.calendar_label_link_color,
+        required=required)
+    fields['calendar_item_back_color'] = ColorField(
+        widget=ColorPicker(parent_color=parent_config.calendar_item_back_color),
+        initial=initial_config.calendar_item_back_color,
+        required=required)
+    fields['calendar_item_header_text_color'] = ColorField(
+        widget=ColorPicker(parent_color=parent_config.calendar_item_header_text_color),
+        initial=initial_config.calendar_item_header_text_color,
+        required=required)
+    fields['calendar_item_body_text_color'] = ColorField(
+        widget=ColorPicker(parent_color=parent_config.calendar_item_body_text_color),
+        initial=initial_config.calendar_item_body_text_color,
+        required=required)
+    fields['calendar_loading_icon_color'] = ColorField(
+        widget=ColorPicker(parent_color=parent_config.calendar_loading_icon_color),
+        initial=initial_config.calendar_loading_icon_color,
+        required=required)
 
 
 class WorldUpdateForm(forms.ModelForm):
@@ -82,7 +99,9 @@ class CalendarUpdateForm(forms.ModelForm):
                     if self.instance.default_display_config.default_date_bookmark else None,
                     help_text=DisplayConfig._meta.get_field('default_date_bookmark').help_text)
             if self.instance.default_display_config.aesthetic_config:
-                set_aesthetic_config_fields(self.fields, self.instance.default_display_config.aesthetic_config,
+                set_aesthetic_config_fields(self.fields,
+                                            self.instance.default_display_config.aesthetic_config,
+                                            parent_config=self.instance.world.aesthetic_config,
                                             required=False)
 
     class Meta:
@@ -144,7 +163,8 @@ class DisplayConfigUpdateForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super(DisplayConfigUpdateForm, self).__init__(*args, **kwargs)
         if self.instance.aesthetic_config:
-            set_aesthetic_config_fields(self.fields, self.instance.aesthetic_config, required=False)
+            set_aesthetic_config_fields(self.fields, self.instance.aesthetic_config,
+                                        parent_config=self.instance.calendar.world.aesthetic_config, required=False)
 
     class Meta:
         model = DisplayConfig
@@ -184,7 +204,10 @@ class DisplayUnitConfigUpdateForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super(DisplayUnitConfigUpdateForm, self).__init__(*args, **kwargs)
         if self.instance.aesthetic_config:
-            set_aesthetic_config_fields(self.fields, self.instance.aesthetic_config, required=False)
+            set_aesthetic_config_fields(self.fields,
+                                        self.instance.aesthetic_config,
+                                        parent_config=self.instance.display_config.get_actual_aesthetic_config(),
+                                        required=False)
 
     class Meta:
         model = DisplayUnitConfig
