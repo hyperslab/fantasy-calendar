@@ -81,6 +81,11 @@ class CalendarCalendarView(UserPassesTestMixin, generic.DetailView):
         world = get_object_or_404(World, pk=self.kwargs['world_key'])
         return world.public or self.request.user == world.creator
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['aesthetic_config'] = self.object.default_display_config.get_actual_aesthetic_config()
+        return context
+
 
 class TimeUnitDetailView(UserPassesTestMixin, generic.DetailView):
     model = TimeUnit
