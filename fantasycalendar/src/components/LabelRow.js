@@ -5,7 +5,7 @@ export default function LabelRow({ labelText, timeUnitId, subUnitId, timeUnitIte
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: 'rgb(153, 196, 210)',
+        backgroundColor: 'var(--calendar_label_back_color)',
         gridColumn: '1/-1'
     };
 

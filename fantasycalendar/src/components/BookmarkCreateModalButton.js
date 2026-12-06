@@ -4,7 +4,7 @@ import {getTimeUnitInstanceDisplayName, postDateBookmark, postPersonalDateBookma
 
 const customStyles = {
     content: {
-        background: 'lightgray',
+        background: 'var(--page_body_back_color)',
         top: '30%',
         left: '50%',
         right: 'auto',

@@ -4,7 +4,7 @@ import {getTimeUnitInstanceDisplayName, getUserNotes} from '../apiAccess.js';
 
 const customStyles = {
     content: {
-        background: 'lightgray',
+        background: 'var(--page_body_back_color)',
         top: '15%',
         left: '40%',
         right: 'auto',

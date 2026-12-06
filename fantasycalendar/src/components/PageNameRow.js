@@ -6,7 +6,7 @@ export default function PageNameRow({ displayName, instancePageLink }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: 'rgb(153, 196, 210)',
+        backgroundColor: 'var(--calendar_label_back_color)',
         gridColumn: '1/-1',
         marginBottom: '3px'
     };

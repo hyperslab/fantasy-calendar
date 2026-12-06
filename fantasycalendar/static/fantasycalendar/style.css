@@ -1,11 +1,29 @@
 [x-cloak] { display: none !important; }
 
+:root {
+    --page_header_back_color: #191970;  /* midnight blue */
+    --page_header_text_color: #D3D3D3;  /* light gray */
+    --page_body_back_color: #D3D3D3;  /* light gray */
+    --page_body_header_text_color: #000000;  /* black */
+    --page_body_body_text_color: #000000;  /* black */
+    --page_body_header_link_color: #191970;  /* midnight blue */
+    --page_body_body_link_color: #008B8B;  /* dark cyan */
+    --calendar_back_color: #808080;  /* gray */
+    --calendar_label_back_color: #99C4D2;  /* 153, 196, 210 (~ pale cerulean) */
+    --calendar_label_text_color: #000000;  /* black */
+    --calendar_label_link_color: #191970;  /* midnight blue */
+    --calendar_item_back_color: #ADD8E6;  /* light blue */
+    --calendar_item_header_text_color: #000000;  /* black */
+    --calendar_item_body_text_color: #000000;  /* black */
+    --calendar_loading_icon_color: #0000FF;  /* blue */
+}
+
 * {
     box-sizing: border-box;
 }
 
 body {
-    background-color: lightgray;
+    background-color: var(--page_body_back_color);
     /*font-family: Tahoma, Verdana, sans-serif;*/
     font-family: Garamond, "Times New Roman", Times, serif;
 }
@@ -18,20 +36,20 @@ html, body {
 
 #header {
     width: 100%;
-    background-color: midnightblue;
-    color: lightgray;
+    background-color: var(--page_header_back_color);
+    color: var(--page_header_text_color);
     display: flex;
     justify-content: space-between;
 }
 
 #header * a {
-    color: lightgray;
+    color: var(--page_header_text_color);
     text-decoration: none;
 }
 
 /* logout needs to be a button so it can POST as of Django 5, make it look like an h5 link like it used to be */
 #header * button {
-    color: lightgray;
+    color: var(--page_header_text_color);
     text-decoration: none;
     border: none;
     outline: none;
@@ -64,7 +82,7 @@ h1 {
     padding-bottom: 10px;
     padding-left: 10px;
     padding-right: 10px;
-    color: lightgray;
+    color: var(--page_header_text_color);
 }
 
 h1, h2, h3, h4 {
@@ -72,13 +90,21 @@ h1, h2, h3, h4 {
     font-variant: small-caps;
 }
 
-li a, p a {
-    color: darkcyan;
-    text-decoration: none;
+h2, h3, h4 {
+    color: var(--page_body_header_text_color);
 }
 
 h2 a, h3 a, h4 a {
-    color: midnightblue;
+    color: var(--page_body_header_link_color);
+    text-decoration: none;
+}
+
+li, p {
+    color: var(--page_body_body_text_color);
+}
+
+li a, p a {
+    color: var(--page_body_body_link_color);
     text-decoration: none;
 }
 
@@ -108,11 +134,12 @@ h2 a, h3 a, h4 a {
     display: flex;
     justify-content: space-between;
     padding-bottom: 4px;
+    color: var(--page_body_body_text_color);
 }
 
 .grid-container {
     display: grid;
-    background-color: gray;
+    background-color: var(--calendar_back_color);
     grid-template-columns: repeat(auto-fill, 144px);
     grid-auto-rows: minmax(120px, auto);
     padding: 6px;
@@ -120,7 +147,7 @@ h2 a, h3 a, h4 a {
 }
 
 .grid-item {
-    background-color: lightblue;
+    background-color: var(--calendar_item_back_color);
     text-align: center;
     border: 1px solid black;
 }
@@ -135,6 +162,7 @@ h2 a, h3 a, h4 a {
     margin-bottom: .8em;
     margin-left: 0;
     margin-right: 0;
+    color: var(--calendar_label_text_color);
 }
 
 .grid-item-label-large {
@@ -147,10 +175,11 @@ h2 a, h3 a, h4 a {
     margin-bottom: .8em;
     margin-left: 0;
     margin-right: 0;
+    color: var(--calendar_label_text_color);
 }
 
 .grid-item-label-large a {
-    color: midnightblue;
+    color: var(--calendar_label_link_color);
     text-decoration: none;
 }
 
@@ -162,14 +191,17 @@ h2 a, h3 a, h4 a {
     margin-bottom: 1.67em;
     margin-left: 0;
     margin-right: 0;
+    color: var(--calendar_item_header_text_color);
 }
 
 .grid-item-row {
     padding: 2px;
+    color: var(--calendar_item_body_text_color);
 }
 
 .grid-item-row-long {
     padding: 8px;
+    color: var(--calendar_item_body_text_color);
 }
 
 .clickable-text {
@@ -189,8 +221,8 @@ h2 a, h3 a, h4 a {
 .tooltip .tooltip-text {
     visibility: hidden;
     width: 160px;
-    background-color: midnightblue;
-    color: lightgray;
+    background-color: var(--page_header_back_color);
+    color: var(--page_header_text_color);
     text-align: center;
     padding: 5px 0;
     border-radius: 6px;
