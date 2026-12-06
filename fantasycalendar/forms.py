@@ -203,11 +203,12 @@ class DisplayUnitConfigCreateForm(forms.ModelForm):
 class DisplayUnitConfigUpdateForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super(DisplayUnitConfigUpdateForm, self).__init__(*args, **kwargs)
-        if self.instance.aesthetic_config:
-            set_aesthetic_config_fields(self.fields,
-                                        self.instance.aesthetic_config,
-                                        parent_config=self.instance.display_config.get_actual_aesthetic_config(),
-                                        required=False)
+        #  TODO put these back on the form once they do something
+        # if self.instance.aesthetic_config:
+        #     set_aesthetic_config_fields(self.fields,
+        #                                 self.instance.aesthetic_config,
+        #                                 parent_config=self.instance.display_config.get_actual_aesthetic_config(),
+        #                                 required=False)
 
     class Meta:
         model = DisplayUnitConfig
