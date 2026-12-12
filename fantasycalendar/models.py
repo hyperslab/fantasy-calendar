@@ -58,6 +58,33 @@ class World(models.Model):
             self.aesthetic_config = aesthetic_config
             self.save()
 
+    def get_actual_aesthetic_config(self) -> 'AestheticConfig':
+        """
+        Return a fully populated aesthetic config for this world,
+        pulling default values to replace null values on the saved
+        aesthetic config. A null aesthetic config will be
+        treated as an aesthetic config where all the values are null,
+        e.g. the result is that a populated default is returned.
+
+        The returned aesthetic config is a new object for in-memory use
+        only and should not be saved.
+        """
+        parent_aesthetic_config = AestheticConfig.generate_populated_default()
+        current_aesthetic_config = self.aesthetic_config
+
+        if not current_aesthetic_config:
+            return parent_aesthetic_config
+
+        actual_aesthetic_config = AestheticConfig()
+        for field in AestheticConfig._meta.get_fields():
+            if isinstance(field, models.ManyToOneRel):  # errors if you try and set these, and we don't need them anyway
+                continue
+            real_value = getattr(current_aesthetic_config, field.name)
+            if not real_value:
+                real_value = getattr(parent_aesthetic_config, field.name)
+            setattr(actual_aesthetic_config, field.name, real_value)
+        return actual_aesthetic_config
+
 
 class Calendar(models.Model):
     world = models.ForeignKey(World, on_delete=models.CASCADE)
@@ -1638,13 +1665,20 @@ class DisplayConfig(models.Model):
         """
         Return a fully populated aesthetic config for this display
         config, pulling values from the world to replace null values on
-        the saved aesthetic config.
+        the saved aesthetic config. A null aesthetic config will be
+        treated as an aesthetic config where all the values are null.
+        If the display config and world both have a null aesthetic
+        config, return a populated default aesthetic config.
 
         The returned aesthetic config is a new object for in-memory use
         only and should not be saved.
         """
-        parent_aesthetic_config = self.calendar.world.aesthetic_config
+        parent_aesthetic_config = self.calendar.world.get_actual_aesthetic_config()
         current_aesthetic_config = self.aesthetic_config
+
+        if not current_aesthetic_config:
+            return parent_aesthetic_config
+
         actual_aesthetic_config = AestheticConfig()
         for field in AestheticConfig._meta.get_fields():
             if isinstance(field, models.ManyToOneRel):  # errors if you try and set these, and we don't need them anyway
@@ -1824,13 +1858,20 @@ class DisplayUnitConfig(models.Model):
         Return a fully populated aesthetic config for this display unit
         config, pulling values from the display config and world to
         replace null values on the saved aesthetic config, with the
-        display config having priority over the world.
+        display config having priority over the world. A null aesthetic
+        config will be treated as an aesthetic config where all the
+        values are null. If there are no aesthetic configs anywhere up
+        the chain, return a populated default aesthetic config.
 
         The returned aesthetic config is a new object for in-memory use
         only and should not be saved.
         """
         parent_aesthetic_config = self.display_config.get_actual_aesthetic_config()
         current_aesthetic_config = self.aesthetic_config
+
+        if not current_aesthetic_config:
+            return parent_aesthetic_config
+
         actual_aesthetic_config = AestheticConfig()
         for field in AestheticConfig._meta.get_fields():
             if isinstance(field, models.ManyToOneRel):  # errors if you try and set these, and we don't need them anyway
