@@ -38,6 +38,11 @@ class WorldDetailView(UserPassesTestMixin, generic.DetailView):
         world = get_object_or_404(World, pk=self.kwargs['pk'])
         return world.public or self.request.user == world.creator
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['aesthetic_config'] = self.object.get_actual_aesthetic_config()
+        return context
+
 
 class CalendarDetailView(UserPassesTestMixin, generic.DetailView):
     model = Calendar
@@ -49,6 +54,7 @@ class CalendarDetailView(UserPassesTestMixin, generic.DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         if 'display_unit' in self.request.GET:
             context['display_unit'] = TimeUnit.objects.get(pk=self.request.GET['display_unit'])
         elif self.object.default_display_config:
@@ -70,6 +76,9 @@ class CalendarDetailView(UserPassesTestMixin, generic.DetailView):
         else:
             context['iteration'] = 1
 
+        if self.object.default_display_config:
+            context['aesthetic_config'] = self.object.default_display_config.get_actual_aesthetic_config()
+
         return context
 
 
@@ -83,7 +92,8 @@ class CalendarCalendarView(UserPassesTestMixin, generic.DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['aesthetic_config'] = self.object.default_display_config.get_actual_aesthetic_config()
+        if self.object.default_display_config:
+            context['aesthetic_config'] = self.object.default_display_config.get_actual_aesthetic_config()
         return context
 
 
@@ -94,6 +104,12 @@ class TimeUnitDetailView(UserPassesTestMixin, generic.DetailView):
     def test_func(self):
         world = get_object_or_404(World, pk=self.kwargs['world_key'])
         return world.public or self.request.user == world.creator
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.object.calendar.default_display_config:
+            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+        return context
 
 
 class TimeUnitInstanceDetailView(UserPassesTestMixin, generic.DetailView):
@@ -106,6 +122,7 @@ class TimeUnitInstanceDetailView(UserPassesTestMixin, generic.DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         context['iteration'] = self.kwargs['iteration']
         context['first_bottom_level_iteration'] = self.object.get_first_bottom_level_iteration_at_iteration(
             iteration=self.kwargs['iteration'])
@@ -125,6 +142,10 @@ class TimeUnitInstanceDetailView(UserPassesTestMixin, generic.DetailView):
                                         iteration,
                                         calendar.get_bottom_level_time_unit().get_instance_display_name(iteration))
                                        for (calendar, iteration) in linked_instances]
+
+        if self.object.calendar.default_display_config:
+            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+
         return context
 
 
@@ -138,6 +159,7 @@ class EventDetailView(UserPassesTestMixin, generic.DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         bottom_level_time_unit = self.object.calendar.get_bottom_level_time_unit()
         if bottom_level_time_unit.default_date_format:
             context['display_date'] = bottom_level_time_unit.default_date_format.\
@@ -146,6 +168,10 @@ class EventDetailView(UserPassesTestMixin, generic.DetailView):
             context['display_date'] = str(bottom_level_time_unit.time_unit_name) + ' ' + \
                                       str(self.object.bottom_level_iteration)
         context['time_unit'] = bottom_level_time_unit
+
+        if self.object.calendar.default_display_config:
+            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+
         return context
 
 
@@ -159,8 +185,13 @@ class EventGroupDetailView(UserPassesTestMixin, generic.DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         context['events_sorted'] = Event.objects.filter(event_group_id=self.object.id).order_by(
             'bottom_level_iteration', 'display_order')
+
+        if self.object.calendar.default_display_config:
+            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+
         return context
 
 
@@ -171,6 +202,12 @@ class DateFormatDetailView(UserPassesTestMixin, generic.DetailView):
     def test_func(self):
         world = get_object_or_404(World, pk=self.kwargs['world_key'])
         return world.public or self.request.user == world.creator
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.object.calendar.default_display_config:
+            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+        return context
 
 
 class DisplayConfigDetailView(UserPassesTestMixin, generic.DetailView):
@@ -183,8 +220,12 @@ class DisplayConfigDetailView(UserPassesTestMixin, generic.DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         unused_unit_configs = self.object.get_unused_display_unit_configs()
         context['can_add_unit_configs'] = True if len(unused_unit_configs) > 0 else False
+
+        context['aesthetic_config'] = self.object.get_actual_aesthetic_config()
+
         return context
 
 
@@ -209,6 +250,12 @@ class CalendarCreateView(UserPassesTestMixin, generic.CreateView):
         world = get_object_or_404(World, pk=self.kwargs['world_key'])
         return self.request.user == world.creator
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        world = World.objects.get(pk=self.kwargs['world_key'])
+        context['aesthetic_config'] = world.get_actual_aesthetic_config()
+        return context
+
     def form_valid(self, form):
         world = get_object_or_404(World, pk=self.kwargs['world_key'])
         form.instance.world = world
@@ -228,6 +275,13 @@ class TimeUnitCreateView(UserPassesTestMixin, generic.CreateView):
     def test_func(self):
         world = get_object_or_404(World, pk=self.kwargs['world_key'])
         return self.request.user == world.creator
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        calendar = Calendar.objects.get(pk=self.kwargs['calendar_key'])
+        if calendar.default_display_config:
+            context['aesthetic_config'] = calendar.default_display_config.get_actual_aesthetic_config()
+        return context
 
     def get_form(self, form_class=None):
         form = super(TimeUnitCreateView, self).get_form()
@@ -255,6 +309,13 @@ class EventCreateView(UserPassesTestMixin, generic.CreateView):
     def test_func(self):
         world = get_object_or_404(World, pk=self.kwargs['world_key'])
         return self.request.user == world.creator
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        calendar = Calendar.objects.get(pk=self.kwargs['calendar_key'])
+        if calendar.default_display_config:
+            context['aesthetic_config'] = calendar.default_display_config.get_actual_aesthetic_config()
+        return context
 
     def get_initial(self):
         if 'bottom_level_iteration' in self.request.GET:
@@ -298,6 +359,13 @@ class EventGroupCreateView(UserPassesTestMixin, generic.CreateView):
         world = get_object_or_404(World, pk=self.kwargs['world_key'])
         return self.request.user == world.creator
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        calendar = Calendar.objects.get(pk=self.kwargs['calendar_key'])
+        if calendar.default_display_config:
+            context['aesthetic_config'] = calendar.default_display_config.get_actual_aesthetic_config()
+        return context
+
     def form_valid(self, form):
         calendar = get_object_or_404(Calendar, pk=self.kwargs['calendar_key'])
         form.instance.calendar = calendar
@@ -319,10 +387,16 @@ class DateFormatCreateView(UserPassesTestMixin, generic.CreateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         units_and_parents = []
         for unit in TimeUnit.objects.filter(calendar_id=self.kwargs['calendar_key']):
             units_and_parents.append((unit, unit.get_all_higher_containing_units()))
         context['units_and_parents'] = units_and_parents
+
+        calendar = Calendar.objects.get(pk=self.kwargs['calendar_key'])
+        if calendar.default_display_config:
+            context['aesthetic_config'] = calendar.default_display_config.get_actual_aesthetic_config()
+
         return context
 
     def form_valid(self, form):
@@ -341,6 +415,13 @@ class DisplayConfigCreateView(UserPassesTestMixin, generic.CreateView):
     def test_func(self):
         world = get_object_or_404(World, pk=self.kwargs['world_key'])
         return self.request.user == world.creator
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        calendar = Calendar.objects.get(pk=self.kwargs['calendar_key'])
+        if calendar.default_display_config:
+            context['aesthetic_config'] = calendar.default_display_config.get_actual_aesthetic_config()
+        return context
 
     def get_form(self, form_class=None):
         form = super(DisplayConfigCreateView, self).get_form()
@@ -417,6 +498,12 @@ class DisplayUnitConfigCreateView(UserPassesTestMixin, generic.CreateView):
         world = get_object_or_404(World, pk=self.kwargs['world_key'])
         return self.request.user == world.creator
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        display_config = DisplayConfig.objects.get(pk=self.kwargs['display_config_key'])
+        context['aesthetic_config'] = display_config.get_actual_aesthetic_config()
+        return context
+
     def get_form(self, form_class=None):
         form = super(DisplayUnitConfigCreateView, self).get_form()
         display_config = get_object_or_404(DisplayConfig, pk=self.kwargs['display_config_key'])
@@ -459,6 +546,13 @@ class DateBookmarkCreateView(UserPassesTestMixin, generic.CreateView):
         world = get_object_or_404(World, pk=self.kwargs['world_key'])
         return self.request.user == world.creator
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        calendar = Calendar.objects.get(pk=self.kwargs['calendar_key'])
+        if calendar.default_display_config:
+            context['aesthetic_config'] = calendar.default_display_config.get_actual_aesthetic_config()
+        return context
+
     def get_initial(self):
         initial = {}
         if 'bookmark_unit' in self.request.GET:
@@ -494,6 +588,11 @@ class WorldUpdateView(UserPassesTestMixin, generic.UpdateView):
         world = get_object_or_404(World, pk=self.kwargs['pk'])
         return self.request.user == world.creator
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['aesthetic_config'] = self.object.get_actual_aesthetic_config()
+        return context
+
     def form_valid(self, form):
         if form.instance.aesthetic_config:
             form.instance.aesthetic_config.set_from_dict(form.cleaned_data)
@@ -509,6 +608,12 @@ class CalendarUpdateView(UserPassesTestMixin, generic.UpdateView):
     def test_func(self):
         world = get_object_or_404(Calendar, pk=self.kwargs['pk']).world
         return self.request.user == world.creator
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.object.default_display_config:
+            context['aesthetic_config'] = self.object.default_display_config.get_actual_aesthetic_config()
+        return context
 
     def form_valid(self, form):
         if form.instance.default_display_config:
@@ -531,6 +636,12 @@ class TimeUnitUpdateView(UserPassesTestMixin, generic.UpdateView):
     def test_func(self):
         world = get_object_or_404(TimeUnit, pk=self.kwargs['pk']).calendar.world
         return self.request.user == world.creator
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.object.calendar.default_display_config:
+            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+        return context
 
     def get_form(self, form_class=None):
         form = super(TimeUnitUpdateView, self).get_form()
@@ -560,6 +671,12 @@ class EventUpdateView(UserPassesTestMixin, generic.UpdateView):
         world = get_object_or_404(Event, pk=self.kwargs['pk']).calendar.world
         return self.request.user == world.creator
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.object.calendar.default_display_config:
+            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+        return context
+
     def get_form(self, form_class=None):
         form = super(EventUpdateView, self).get_form()
         bottom_unit = Calendar.objects.get(pk=self.kwargs['calendar_key']).get_bottom_level_time_unit()
@@ -586,6 +703,12 @@ class EventGroupUpdateView(UserPassesTestMixin, generic.UpdateView):
         world = get_object_or_404(Event, pk=self.kwargs['pk']).calendar.world
         return self.request.user == world.creator
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.object.calendar.default_display_config:
+            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+        return context
+
 
 class DateFormatUpdateView(UserPassesTestMixin, generic.UpdateView):
     model = DateFormat
@@ -598,10 +721,15 @@ class DateFormatUpdateView(UserPassesTestMixin, generic.UpdateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         units_and_parents = []
         for unit in TimeUnit.objects.filter(calendar_id=self.kwargs['calendar_key']):
             units_and_parents.append((unit, unit.get_all_higher_containing_units()))
         context['units_and_parents'] = units_and_parents
+
+        if self.object.calendar.default_display_config:
+            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+
         return context
 
 
@@ -613,6 +741,11 @@ class DisplayConfigUpdateView(UserPassesTestMixin, generic.UpdateView):
     def test_func(self):
         world = get_object_or_404(DisplayConfig, pk=self.kwargs['pk']).calendar.world
         return self.request.user == world.creator
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['aesthetic_config'] = self.object.get_actual_aesthetic_config()
+        return context
 
     def get_form(self, form_class=None):
         form = super(DisplayConfigUpdateView, self).get_form()
@@ -637,6 +770,11 @@ class DisplayUnitConfigUpdateView(UserPassesTestMixin, generic.UpdateView):
     def test_func(self):
         world = get_object_or_404(DisplayUnitConfig, pk=self.kwargs['pk']).display_config.calendar.world
         return self.request.user == world.creator
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['aesthetic_config'] = self.object.display_config.get_actual_aesthetic_config()
+        return context
 
     def get_form(self, form_class=None):
         form = super(DisplayUnitConfigUpdateView, self).get_form()
@@ -700,6 +838,12 @@ class DateBookmarkUpdateView(UserPassesTestMixin, generic.UpdateView):
         world = get_object_or_404(DateBookmark, pk=self.kwargs['pk']).calendar.world
         return self.request.user == world.creator
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.object.calendar.default_display_config:
+            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+        return context
+
     def get_success_url(self):
         return reverse('fantasycalendar:calendar-detail',
                        kwargs={'pk': self.object.calendar.id, 'world_key': self.object.calendar.world.id})
@@ -715,9 +859,13 @@ class WorldDeleteView(UserPassesTestMixin, generic.DeleteView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         warnings = []
         # no possible warnings right now but leaving this here for potential future use
         context['warnings'] = warnings
+
+        context['aesthetic_config'] = self.object.get_actual_aesthetic_config()
+
         return context
 
     def get_success_url(self):
@@ -734,9 +882,14 @@ class CalendarDeleteView(UserPassesTestMixin, generic.DeleteView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         warnings = []
         # no possible warnings right now but leaving this here for potential future use
         context['warnings'] = warnings
+
+        if self.object.default_display_config:
+            context['aesthetic_config'] = self.object.default_display_config.get_actual_aesthetic_config()
+
         return context
 
     def get_success_url(self):
@@ -753,6 +906,7 @@ class TimeUnitDeleteView(UserPassesTestMixin, generic.DeleteView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         warnings = []
         for date_format in DateFormat.objects.filter(calendar_id=self.object.calendar.pk):
             if date_format.references_time_unit(self.object):
@@ -770,6 +924,10 @@ class TimeUnitDeleteView(UserPassesTestMixin, generic.DeleteView):
                 Q(bookmark_unit_id=self.object.pk) | Q(bookmark_sub_unit_id=self.object.pk)):
             warnings.append("Date bookmark " + str(date_bookmark) + " will also be deleted.")
         context['warnings'] = warnings
+
+        if self.object.calendar.default_display_config:
+            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+
         return context
 
     def form_valid(self, form):
@@ -797,9 +955,14 @@ class EventDeleteView(UserPassesTestMixin, generic.DeleteView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         warnings = []
         # no possible warnings right now but leaving this here for potential future use
         context['warnings'] = warnings
+
+        if self.object.calendar.default_display_config:
+            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+
         return context
 
     def get_success_url(self):
@@ -820,9 +983,14 @@ class EventGroupDeleteView(UserPassesTestMixin, generic.DeleteView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         warnings = []
         # no possible warnings right now but leaving this here for potential future use
         context['warnings'] = warnings
+
+        if self.object.calendar.default_display_config:
+            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+
         return context
 
     def form_valid(self, form):
@@ -845,6 +1013,7 @@ class DateFormatDeleteView(UserPassesTestMixin, generic.DeleteView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         warnings = []
         if (self.object.time_unit.default_date_format
                 and self.object.time_unit.default_date_format.pk == self.object.pk):
@@ -867,6 +1036,10 @@ class DateFormatDeleteView(UserPassesTestMixin, generic.DeleteView):
                             "Deleting will cause the sub unit format on the " + str(display_unit_config) + " page to "
                             "be set to nothing.")
         context['warnings'] = warnings
+
+        if self.object.calendar.default_display_config:
+            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+
         return context
 
     def get_success_url(self):
@@ -885,6 +1058,7 @@ class DisplayUnitConfigDeleteView(UserPassesTestMixin, generic.DeleteView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         warnings = []
         if not self.object.time_unit.is_bottom_level() and not self.object.sub_unit:
             equivalent_page = 'All ' + str(self.object.time_unit.base_unit) + ' in a ' + str(self.object.time_unit)
@@ -897,6 +1071,9 @@ class DisplayUnitConfigDeleteView(UserPassesTestMixin, generic.DeleteView):
                             "page, you can't create it again. An equivalent page which " + page_extancy + " is \"" +
                             equivalent_page + "\".")
         context['warnings'] = warnings
+
+        context['aesthetic_config'] = self.object.display_config.get_actual_aesthetic_config()
+
         return context
 
     def get_success_url(self):
@@ -915,6 +1092,7 @@ class DateBookmarkDeleteView(UserPassesTestMixin, generic.DeleteView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
         warnings = []
         if (self.object.calendar.default_display_config
                 and self.object.calendar.default_display_config.default_date_bookmark
@@ -922,6 +1100,10 @@ class DateBookmarkDeleteView(UserPassesTestMixin, generic.DeleteView):
             warnings.append("This bookmark is set as the calendar default. Removing it will cause the calendar to "
                             "start on iteration 1 of its default page until a new bookmark is set.")
         context['warnings'] = warnings
+
+        if self.object.calendar.default_display_config:
+            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+
         return context
 
     def get_success_url(self):
