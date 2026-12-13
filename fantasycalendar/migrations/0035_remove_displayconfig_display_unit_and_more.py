@@ -9,10 +9,19 @@ TEMPORARY_DEFAULT = 1
 def forwards(apps, _):
     DisplayConfig = apps.get_model('fantasycalendar', 'DisplayConfig')
     DisplayUnitConfig = apps.get_model('fantasycalendar', 'DisplayUnitConfig')
+    TimeUnit = apps.get_model('fantasycalendar', 'TimeUnit')
     display_configs = DisplayConfig.objects.all()
     for display_config in display_configs:
-        display_config.default_display_unit_config = DisplayUnitConfig.objects.filter(
+        default_display_unit_config = DisplayUnitConfig.objects.filter(
             display_config_id=display_config.pk).order_by("time_unit").last()
+        if default_display_unit_config:
+            display_config.default_display_unit_config = default_display_unit_config
+        else:
+            display_config.default_display_unit_config = DisplayUnitConfig(
+                time_unit_id=TimeUnit.objects.filter(
+                    calendar_id=display_config.calendar.pk).order_by("id").first().pk,
+                display_config=display_config)
+            display_config.default_display_unit_config.save()
         display_config.save()
 
 def backwards(apps, _):
