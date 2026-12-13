@@ -20,7 +20,7 @@ class World(models.Model):
     public = models.BooleanField(default=False,
                                  help_text=html_tooltip('Whether this world is viewable by other people'))
     last_activity = models.DateTimeField(auto_now=True)
-    aesthetic_config = models.ForeignKey('AestheticConfig', on_delete=models.CASCADE, null=True, blank=True,
+    aesthetic_config = models.ForeignKey('AestheticConfig', on_delete=models.SET_NULL, null=True, blank=True,
                                          help_text=html_tooltip('The default appearance for this world'))
 
     @property
@@ -89,7 +89,7 @@ class World(models.Model):
 class Calendar(models.Model):
     world = models.ForeignKey(World, on_delete=models.CASCADE)
     calendar_name = models.CharField(max_length=200, help_text=html_tooltip('The name of this calendar'))
-    default_display_config = models.ForeignKey('DisplayConfig', on_delete=models.CASCADE, null=True, related_name='+',
+    default_display_config = models.ForeignKey('DisplayConfig', on_delete=models.SET_NULL, null=True, related_name='+',
                                                blank=True,
                                                help_text=html_tooltip('The display configuration for this calendar to '
                                                                       'use when initially loading into the page'))
@@ -1586,7 +1586,7 @@ class DisplayConfig(models.Model):
     default_date_bookmark = models.ForeignKey('DateBookmark', on_delete=models.SET_NULL, null=True, blank=True,
                                               help_text=html_tooltip('The date to show by default when this display '
                                                                      'configuration is initially loaded'))
-    aesthetic_config = models.ForeignKey('AestheticConfig', on_delete=models.CASCADE, null=True, blank=True,
+    aesthetic_config = models.ForeignKey('AestheticConfig', on_delete=models.SET_NULL, null=True, blank=True,
                                          help_text=html_tooltip('The default appearance for this display configuration '
                                                                 '(overrides world appearance)'))
 
@@ -1822,7 +1822,7 @@ class DisplayUnitConfig(models.Model):
                                                       help_text=html_tooltip('Whether to show events from linked '
                                                                              'instances from other calendars on your '
                                                                              'calendar page for this time unit'))
-    aesthetic_config = models.ForeignKey('AestheticConfig', on_delete=models.CASCADE, null=True, blank=True,
+    aesthetic_config = models.ForeignKey('AestheticConfig', on_delete=models.SET_NULL, null=True, blank=True,
                                          help_text=html_tooltip('The appearance for your calendar page for this time '
                                                                 'unit (overrides display config and world appearance)'))
 
