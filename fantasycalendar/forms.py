@@ -91,7 +91,7 @@ class WorldUpdateForm(forms.ModelForm):
         if self.instance.aesthetic_config:
             set_aesthetic_config_fields(self.fields,
                                         self.instance.aesthetic_config,
-                                        parent_config=AestheticConfig.generate_populated_default(),
+                                        default_config=AestheticConfig.generate_populated_default(),
                                         required=True)
 
     class Meta:
