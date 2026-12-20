@@ -3,71 +3,84 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 from colorfield.forms import ColorField
 
-from .models import World, Calendar, DisplayConfig, DisplayUnitConfig, DateBookmark
+from .models import World, Calendar, DisplayConfig, DisplayUnitConfig, DateBookmark, AestheticConfig
 from .widgets import ColorPicker
 
 
-def set_aesthetic_config_fields(fields, initial_config, parent_config=None, required=False):
-    if parent_config is None:
-        parent_config = initial_config
+def set_aesthetic_config_fields(fields, initial_config, parent_config=None, default_config=None, required=False):
     fields['page_header_back_color'] = ColorField(
-        widget=ColorPicker(parent_color=parent_config.page_header_back_color),
+        widget=ColorPicker(parent_color=parent_config.page_header_back_color if parent_config else None,
+                           default_color=default_config.page_header_back_color if default_config else None),
         initial=initial_config.page_header_back_color,
         required=required)
     fields['page_header_text_color'] = ColorField(
-        widget=ColorPicker(parent_color=parent_config.page_header_text_color),
+        widget=ColorPicker(parent_color=parent_config.page_header_text_color if parent_config else None,
+                           default_color=default_config.page_header_text_color if default_config else None),
         initial=initial_config.page_header_text_color,
         required=required)
     fields['page_body_back_color'] = ColorField(
-        widget=ColorPicker(parent_color=parent_config.page_body_back_color),
+        widget=ColorPicker(parent_color=parent_config.page_body_back_color if parent_config else None,
+                           default_color=default_config.page_body_back_color if default_config else None),
         initial=initial_config.page_body_back_color,
         required=required)
     fields['page_body_header_text_color'] = ColorField(
-        widget=ColorPicker(parent_color=parent_config.page_body_header_text_color),
+        widget=ColorPicker(parent_color=parent_config.page_body_header_text_color if parent_config else None,
+                           default_color=default_config.page_body_header_text_color if default_config else None),
         initial=initial_config.page_body_header_text_color,
         required=required)
     fields['page_body_body_text_color'] = ColorField(
-        widget=ColorPicker(parent_color=parent_config.page_body_body_text_color),
+        widget=ColorPicker(parent_color=parent_config.page_body_body_text_color if parent_config else None,
+                           default_color=default_config.page_body_body_text_color if default_config else None),
         initial=initial_config.page_body_body_text_color,
         required=required)
     fields['page_body_header_link_color'] = ColorField(
-        widget=ColorPicker(parent_color=parent_config.page_body_header_link_color),
+        widget=ColorPicker(parent_color=parent_config.page_body_header_link_color if parent_config else None,
+                           default_color=default_config.page_body_header_link_color if default_config else None),
         initial=initial_config.page_body_header_link_color,
         required=required)
     fields['page_body_body_link_color'] = ColorField(
-        widget=ColorPicker(parent_color=parent_config.page_body_body_link_color),
+        widget=ColorPicker(parent_color=parent_config.page_body_body_link_color if parent_config else None,
+                           default_color=default_config.page_body_body_link_color if default_config else None),
         initial=initial_config.page_body_body_link_color,
         required=required)
     fields['calendar_back_color'] = ColorField(
-        widget=ColorPicker(parent_color=parent_config.calendar_back_color),
+        widget=ColorPicker(parent_color=parent_config.calendar_back_color if parent_config else None,
+                           default_color=default_config.calendar_back_color if default_config else None),
         initial=initial_config.calendar_back_color,
         required=required)
     fields['calendar_label_back_color'] = ColorField(
-        widget=ColorPicker(parent_color=parent_config.calendar_label_back_color),
+        widget=ColorPicker(parent_color=parent_config.calendar_label_back_color if parent_config else None,
+                           default_color=default_config.calendar_label_back_color if default_config else None),
         initial=initial_config.calendar_label_back_color,
         required=required)
     fields['calendar_label_text_color'] = ColorField(
-        widget=ColorPicker(parent_color=parent_config.calendar_label_text_color),
+        widget=ColorPicker(parent_color=parent_config.calendar_label_text_color if parent_config else None,
+                           default_color=default_config.calendar_label_text_color if default_config else None),
         initial=initial_config.calendar_label_text_color,
         required=required)
     fields['calendar_label_link_color'] = ColorField(
-        widget=ColorPicker(parent_color=parent_config.calendar_label_link_color),
+        widget=ColorPicker(parent_color=parent_config.calendar_label_link_color if parent_config else None,
+                           default_color=default_config.calendar_label_link_color if default_config else None),
         initial=initial_config.calendar_label_link_color,
         required=required)
     fields['calendar_item_back_color'] = ColorField(
-        widget=ColorPicker(parent_color=parent_config.calendar_item_back_color),
+        widget=ColorPicker(parent_color=parent_config.calendar_item_back_color if parent_config else None,
+                           default_color=default_config.calendar_item_back_color if default_config else None),
         initial=initial_config.calendar_item_back_color,
         required=required)
     fields['calendar_item_header_text_color'] = ColorField(
-        widget=ColorPicker(parent_color=parent_config.calendar_item_header_text_color),
+        widget=ColorPicker(parent_color=parent_config.calendar_item_header_text_color if parent_config else None,
+                           default_color=default_config.calendar_item_header_text_color if default_config else None),
         initial=initial_config.calendar_item_header_text_color,
         required=required)
     fields['calendar_item_body_text_color'] = ColorField(
-        widget=ColorPicker(parent_color=parent_config.calendar_item_body_text_color),
+        widget=ColorPicker(parent_color=parent_config.calendar_item_body_text_color if parent_config else None,
+                           default_color=default_config.calendar_item_body_text_color if default_config else None),
         initial=initial_config.calendar_item_body_text_color,
         required=required)
     fields['calendar_loading_icon_color'] = ColorField(
-        widget=ColorPicker(parent_color=parent_config.calendar_loading_icon_color),
+        widget=ColorPicker(parent_color=parent_config.calendar_loading_icon_color if parent_config else None,
+                           default_color=default_config.calendar_loading_icon_color if default_config else None),
         initial=initial_config.calendar_loading_icon_color,
         required=required)
 
@@ -76,7 +89,10 @@ class WorldUpdateForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super(WorldUpdateForm, self).__init__(*args, **kwargs)
         if self.instance.aesthetic_config:
-            set_aesthetic_config_fields(self.fields, self.instance.aesthetic_config, required=True)
+            set_aesthetic_config_fields(self.fields,
+                                        self.instance.aesthetic_config,
+                                        parent_config=AestheticConfig.generate_populated_default(),
+                                        required=True)
 
     class Meta:
         model = World

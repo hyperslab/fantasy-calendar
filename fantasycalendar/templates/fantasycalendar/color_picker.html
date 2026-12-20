@@ -1,7 +1,8 @@
 <script src="//unpkg.com/alpinejs" defer></script>
-<span x-data="{ colorless: {% if not widget.value %}true{% else %}false{% endif %}, color: '{% if widget.value %}{{ widget.value }}{% elif parent_color %}{{ parent_color }}{% else %}#000000{% endif %}' }">
-    <label {% if widget.required %}hidden{% endif %} for="use-parent">Use Parent Color</label>
-    <input {% if widget.required %}hidden{% endif %} type="checkbox" id="use-parent" x-model="colorless" @click="color = colorless ? '{% if widget.value %}{{ widget.value }}{% elif parent_color %}{{ parent_color }}{% else %}#000000{% endif %}' : '{% if parent_color %}{{ parent_color }}{% else %}#000000{% endif %}'">
+<span x-data="{ colorless: {% if not widget.value %}true{% else %}false{% endif %}, color: '{% if widget.value %}{{ widget.value }}{% elif parent_color %}{{ parent_color }}{% elif default_color %}{{ default_color }}{% else %}#000000{% endif %}' }">
+    <label {% if widget.required or not parent_color %}hidden{% endif %} for="use-parent">Use Parent Color</label>
+    <input {% if widget.required or not parent_color %}hidden{% endif %} type="checkbox" id="use-parent" x-model="colorless" @click="color = colorless ? '{% if widget.value %}{{ widget.value }}{% elif default_color %}{{ default_color }}{% else %}{{ parent_color }}{% endif %}' : '{{ parent_color }}'">
     <input x-cloak type="color" x-model="color" :disabled="colorless">
+    <button {% if not default_color %}hidden{% endif %} type="button" @click="color = '{{ default_color }}'">Set Default</button>
     <input hidden type="text" name="{{ widget.name }}" x-model="colorless ? null : color">
 </span>
