@@ -16,6 +16,10 @@
 {% load static %}
 <script>
     let calendarId = {{ calendar.id }};
+    {% if displayConfigId %}let displayConfigId = {{ displayConfigId }};{% endif %}
+    {% if displayUnitId %}let displayUnitId = {{ displayUnitId }};{% endif %}
+    {% if displaySubUnitId %}let displaySubUnitId = {{ displaySubUnitId }};{% endif %}
+    {% if displayIteration %}let displayIteration = {{ displayIteration }};{% endif %}
 </script>
 <script src="{% static 'fantasycalendar/main.js' %}"></script>
 {% endblock %}

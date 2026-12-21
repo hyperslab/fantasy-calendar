@@ -92,8 +92,19 @@ class CalendarCalendarView(UserPassesTestMixin, generic.DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
+        if 'displayConfigId' in self.request.GET:
+            context['displayConfigId'] = self.request.GET['displayConfigId']
+        if 'displayUnitId' in self.request.GET:
+            context['displayUnitId'] = self.request.GET['displayUnitId']
+        if 'displaySubUnitId' in self.request.GET:
+            context['displaySubUnitId'] = self.request.GET['displaySubUnitId']
+        if 'displayIteration' in self.request.GET:
+            context['displayIteration'] = self.request.GET['displayIteration']
+
         if self.object.default_display_config:
             context['aesthetic_config'] = self.object.default_display_config.get_actual_aesthetic_config()
+
         return context
 
 
