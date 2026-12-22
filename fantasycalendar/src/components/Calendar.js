@@ -14,7 +14,7 @@ import * as api from '../apiAccess.js';
 export default function Calendar({ calendarId, displayConfigId = null, displayUnitId = null, displaySubUnitId = null, displayIteration = null }) {
     const [calendar, setCalendar] = React.useState('');
     const [timeUnits, setTimeUnits] = React.useState('');
-    const [displayPage, setDisplayPage] = React.useState({ timeUnit: '', subUnit: '', iteration: '' });
+    const [displayPage, setDisplayPage] = React.useState({ timeUnit: '', subUnit: '', iteration: '', setHistory: false });
     const [dateBookmarks, setDateBookmarks] = React.useState('');
     const [selectedBookmarkId, setSelectedBookmarkId] = React.useState('');  // set this back to empty string whenever it changes
     const [userStatus, setUserStatus] = React.useState('unauthenticated');  // 'unauthenticated', 'authenticated', or 'creator'
@@ -84,7 +84,12 @@ export default function Calendar({ calendarId, displayConfigId = null, displayUn
                         }
                     }
 
-                    setDisplayPage({ timeUnit: displayUnit, subUnit: displaySubUnit ?? '', iteration: initialIteration });
+                    setDisplayPage({
+                        timeUnit: displayUnit,
+                        subUnit: displaySubUnit ?? '',
+                        iteration: initialIteration,
+                        setHistory: true,
+                    });
 
                     api.loadBookmarks(calendar, displayConfigId);
                     api.loadAdjacent(displayUnit.id, displaySubUnit?.id, initialIteration, displayConfigId);
@@ -116,7 +121,12 @@ export default function Calendar({ calendarId, displayConfigId = null, displayUn
                     initialIteration = displayIteration;
                 }
 
-                setDisplayPage({ timeUnit: displayUnit, subUnit: displaySubUnit ?? '', iteration: initialIteration });
+                setDisplayPage({
+                    timeUnit: displayUnit,
+                    subUnit: displaySubUnit ?? '',
+                    iteration: initialIteration,
+                    setHistory: true,
+                });
 
                 api.loadBookmarks(calendar);
                 api.loadAdjacent(displayUnit.id, displaySubUnit?.id, initialIteration);
@@ -124,7 +134,7 @@ export default function Calendar({ calendarId, displayConfigId = null, displayUn
         });
     }, [calendarId, displayConfigId, displayUnitId, displaySubUnitId, displayIteration]);
 
-    // pre-cache adjacent pages whenever the page changes
+    // set window history and pre-cache adjacent pages whenever the page changes
     React.useEffect(() => {
         // skip on first render
         if (!didMount.current) {
@@ -132,13 +142,45 @@ export default function Calendar({ calendarId, displayConfigId = null, displayUn
             return;
         }
 
+        // define event to intercept back/forward buttons (has to be in function so it can be unassigned later)
+        const handlePopState = (e) => {
+            if (e.state && timeUnits) {
+                setDisplayPage({
+                    timeUnit: timeUnits.find(x => x.id == e.state.displayUnitId),
+                    subUnit: e.state.displaySubUnitId ? timeUnits.find(x => x.id == e.state.displaySubUnitId) : '',
+                    iteration: e.state.displayIteration,
+                    setHistory: false,
+                });
+            }
+        }
+
+        // assign popstate event (has to be "refreshed" and cleared out every time in useEffect or it won't work right)
+        window.addEventListener("popstate", handlePopState);
+
+        // push state to window history, to be used by handlePopState later
+        if (displayPage.setHistory) {
+            const urlParams = new URLSearchParams(window.location.search);
+            urlParams.set('displayUnitId', displayPage.timeUnit.id);
+            if (displayPage.subUnit) urlParams.set('displaySubUnitId', displayPage.subUnit?.id);
+            urlParams.set('displayIteration', displayPage.iteration);
+            const newURL = new URL(`${window.location.origin}${window.location.pathname}?${urlParams}`);
+            window.history.pushState({"displayUnitId": displayPage.timeUnit.id, "displaySubUnitId": displayPage.subUnit?.id, "displayIteration": displayPage.iteration}, "", newURL.href);
+        }
+
+        // pre-cache adjacent pages
         api.loadAdjacent(displayPage.timeUnit.id, displayPage.subUnit?.id, displayPage.iteration, displayConfig?.id);
+
+        // remove popstate event so it doesn't stack up
+        return () => {
+            window.removeEventListener("popstate", handlePopState);
+        };
     }, [displayPage, displayConfig]);
 
     function handlePageBackClick() {
         setDisplayPage(prevPage => ({
             ...prevPage,
             iteration: prevPage.iteration > 1 ? prevPage.iteration - 1 : prevPage.iteration,  // don't go below 1
+            setHistory: true,
         }));
     }
 
@@ -146,6 +188,7 @@ export default function Calendar({ calendarId, displayConfigId = null, displayUn
         setDisplayPage(prevPage => ({
             ...prevPage,
             iteration: prevPage.iteration + 1,
+            setHistory: true,
         }));
     }
 
@@ -154,6 +197,7 @@ export default function Calendar({ calendarId, displayConfigId = null, displayUn
             timeUnit: timeUnits.find(x => x.id == timeUnitId),
             subUnit: subUnitId ? timeUnits.find(x => x.id == subUnitId) : '',
             iteration: iteration,
+            setHistory: true,
         });
     }
 
@@ -163,6 +207,7 @@ export default function Calendar({ calendarId, displayConfigId = null, displayUn
                 timeUnit: timeUnits.find(x => x.id == newUnitId),
                 subUnit: timeUnits.find(x => x.id == newSubUnitId),
                 iteration: res.data.iteration,
+                setHistory: true,
             });
         });
     }
@@ -172,7 +217,11 @@ export default function Calendar({ calendarId, displayConfigId = null, displayUn
             newIteration = 1;
         else if (newIteration > Number.MAX_SAFE_INTEGER)
             newIteration = Number.MAX_SAFE_INTEGER;
-        setDisplayPage({ ...displayPage, iteration: newIteration });
+        setDisplayPage({
+            ...displayPage,
+            iteration: newIteration,
+            setHistory: true
+        });
     }
 
     function handleBookmarkSelectChange(newBookmarkId) {
@@ -181,6 +230,7 @@ export default function Calendar({ calendarId, displayConfigId = null, displayUn
             timeUnit: timeUnits.find(x => x.id == newBookmark.bookmark_unit),
             subUnit: newBookmark.bookmark_sub_unit != null ? timeUnits.find(x => x.id == newBookmark.bookmark_sub_unit) : '',
             iteration: newBookmark.bookmark_iteration,
+            setHistory: true,
         });
         setSelectedBookmarkId('');
     }
@@ -199,6 +249,7 @@ export default function Calendar({ calendarId, displayConfigId = null, displayUn
                 ...displayPage,
                 timeUnit: timeUnits.find(x => x.id == res.data.time_unit_id),
                 iteration: res.data.iteration,
+                setHistory: true,
             });
         }
         else
