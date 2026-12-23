@@ -15,5 +15,6 @@ else {
                     displayUnitId={typeof displayUnitId !== "undefined" ? displayUnitId : null}
                     displaySubUnitId={typeof displaySubUnitId !== "undefined" ? displaySubUnitId : null}
                     displayIteration={typeof displayIteration !== "undefined" ? displayIteration : null}
+                    useHistory={typeof useHistory !== "undefined" ? useHistory : false}
                 />);
 }

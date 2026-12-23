@@ -11,7 +11,7 @@ import NoteViewModalButton from './NoteViewModalButton.js';
 import DateFormatSearch from './DateFormatSearch.js';
 import * as api from '../apiAccess.js';
 
-export default function Calendar({ calendarId, displayConfigId = null, displayUnitId = null, displaySubUnitId = null, displayIteration = null }) {
+export default function Calendar({ calendarId, displayConfigId = null, displayUnitId = null, displaySubUnitId = null, displayIteration = null, useHistory = false }) {
     const [calendar, setCalendar] = React.useState('');
     const [timeUnits, setTimeUnits] = React.useState('');
     const [displayPage, setDisplayPage] = React.useState({ timeUnit: '', subUnit: '', iteration: '', setHistory: false });
@@ -155,10 +155,12 @@ export default function Calendar({ calendarId, displayConfigId = null, displayUn
         }
 
         // assign popstate event (has to be "refreshed" and cleared out every time in useEffect or it won't work right)
-        window.addEventListener("popstate", handlePopState);
+        if (useHistory) {
+            window.addEventListener("popstate", handlePopState);
+        }
 
         // push state to window history, to be used by handlePopState later
-        if (displayPage.setHistory) {
+        if (useHistory && displayPage.setHistory) {
             const urlParams = new URLSearchParams(window.location.search);
             urlParams.set('displayUnitId', displayPage.timeUnit.id);
             if (displayPage.subUnit) urlParams.set('displaySubUnitId', displayPage.subUnit?.id);
@@ -172,7 +174,9 @@ export default function Calendar({ calendarId, displayConfigId = null, displayUn
 
         // remove popstate event so it doesn't stack up
         return () => {
-            window.removeEventListener("popstate", handlePopState);
+            if (useHistory) {
+                window.removeEventListener("popstate", handlePopState);
+            }
         };
     }, [displayPage, displayConfig]);
 
