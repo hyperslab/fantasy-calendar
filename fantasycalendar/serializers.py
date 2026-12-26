@@ -1,7 +1,7 @@
 from django.db.models import Q
 from rest_framework import serializers
 from .models import World, Calendar, TimeUnit, Event, DateFormat, DisplayConfig, DateBookmark, DisplayUnitConfig, \
-    UserNote
+    UserNote, AestheticConfig
 
 
 class WorldSerializer(serializers.ModelSerializer):
@@ -118,3 +118,13 @@ class CalendarDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Calendar
         fields = ('id', 'world', 'calendar_name', 'default_display_config', 'time_units', 'date_bookmarks')
+
+
+class AestheticConfigSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AestheticConfig
+        fields = ('page_header_back_color', 'page_header_text_color', 'page_body_back_color',
+                  'page_body_header_text_color', 'page_body_body_text_color', 'page_body_header_link_color',
+                  'page_body_body_link_color', 'calendar_back_color', 'calendar_label_back_color',
+                  'calendar_label_text_color', 'calendar_label_link_color', 'calendar_item_back_color',
+                  'calendar_item_header_text_color', 'calendar_item_body_text_color', 'calendar_loading_icon_color')

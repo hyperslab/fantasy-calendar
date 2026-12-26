@@ -12,7 +12,8 @@ from rest_framework import status
 from .models import World, Calendar, TimeUnit, Event, DateFormat, DisplayConfig, DateBookmark, DisplayUnitConfig, \
     UserNote
 from .serializers import WorldSerializer, CalendarSerializer, TimeUnitSerializer, EventSerializer, \
-    DateFormatSerializer, DisplayConfigSerializer, DateBookmarkSerializer, CalendarDetailSerializer, UserNoteSerializer
+    DateFormatSerializer, DisplayConfigSerializer, DateBookmarkSerializer, CalendarDetailSerializer, UserNoteSerializer, \
+    AestheticConfigSerializer
 from .permissions import IsCreatorOrPublic, IsWorldCreatorOrPublic, IsCalendarWorldCreatorOrPublic, \
     IsCalendarWorldCreator
 
@@ -242,6 +243,14 @@ class CalendarPage(APIView):
                                           'pk': time_unit.pk,
                                           'iteration': iteration})
 
+        # pull aesthetic config data
+        if display_unit_config:
+            aesthetic_config = AestheticConfigSerializer(display_unit_config.get_actual_aesthetic_config()).data
+        elif display_config:
+            aesthetic_config = AestheticConfigSerializer(display_config.get_actual_aesthetic_config()).data
+        else:
+            aesthetic_config = AestheticConfigSerializer(calendar.world.get_actual_aesthetic_config()).data
+
         # assemble and send response
         data = dict()
         data["calendar_dates"] = calendar_dates
@@ -255,6 +264,7 @@ class CalendarPage(APIView):
         data["block_unit_page"] = block_unit_page
         data["page_header"] = page_header
         data["header_link"] = header_link
+        data["aesthetic_config"] = aesthetic_config
         return Response(data)
 
 
