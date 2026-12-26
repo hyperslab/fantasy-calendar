@@ -784,7 +784,7 @@ class DisplayUnitConfigUpdateView(UserPassesTestMixin, generic.UpdateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['aesthetic_config'] = self.object.display_config.get_actual_aesthetic_config()
+        context['aesthetic_config'] = self.object.get_actual_aesthetic_config()
         return context
 
     def get_form(self, form_class=None):
@@ -1083,7 +1083,7 @@ class DisplayUnitConfigDeleteView(UserPassesTestMixin, generic.DeleteView):
                             equivalent_page + "\".")
         context['warnings'] = warnings
 
-        context['aesthetic_config'] = self.object.display_config.get_actual_aesthetic_config()
+        context['aesthetic_config'] = self.object.get_actual_aesthetic_config()
 
         return context
 
