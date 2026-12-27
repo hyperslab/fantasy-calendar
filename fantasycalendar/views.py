@@ -10,6 +10,7 @@ from .models import (World, Calendar, TimeUnit, Event, EventGroup, DateFormat, D
 from .forms import (DisplayConfigCreateForm, DisplayConfigUpdateForm, DisplayUnitConfigCreateForm,
                     DisplayUnitConfigUpdateForm, DateBookmarkCreateForm, CalendarUpdateForm, EventGroupDeleteForm,
                     WorldUpdateForm)
+from .serializers import AestheticConfigSerializer
 
 
 class WorldIndexView(generic.ListView):
@@ -40,7 +41,7 @@ class WorldDetailView(UserPassesTestMixin, generic.DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['aesthetic_config'] = self.object.get_actual_aesthetic_config()
+        context['aesthetic_config'] = AestheticConfigSerializer(self.object.get_actual_aesthetic_config()).data
         return context
 
 
@@ -77,7 +78,8 @@ class CalendarDetailView(UserPassesTestMixin, generic.DetailView):
             context['iteration'] = 1
 
         if self.object.default_display_config:
-            context['aesthetic_config'] = self.object.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                self.object.default_display_config.get_actual_aesthetic_config()).data
 
         return context
 
@@ -103,7 +105,8 @@ class CalendarCalendarView(UserPassesTestMixin, generic.DetailView):
             context['displayIteration'] = self.request.GET['displayIteration']
 
         if self.object.default_display_config:
-            context['aesthetic_config'] = self.object.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                self.object.default_display_config.get_actual_aesthetic_config()).data
 
         return context
 
@@ -119,7 +122,8 @@ class TimeUnitDetailView(UserPassesTestMixin, generic.DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if self.object.calendar.default_display_config:
-            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                self.object.calendar.default_display_config.get_actual_aesthetic_config()).data
         return context
 
 
@@ -155,7 +159,8 @@ class TimeUnitInstanceDetailView(UserPassesTestMixin, generic.DetailView):
                                        for (calendar, iteration) in linked_instances]
 
         if self.object.calendar.default_display_config:
-            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                self.object.calendar.default_display_config.get_actual_aesthetic_config()).data
 
         return context
 
@@ -181,7 +186,8 @@ class EventDetailView(UserPassesTestMixin, generic.DetailView):
         context['time_unit'] = bottom_level_time_unit
 
         if self.object.calendar.default_display_config:
-            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                self.object.calendar.default_display_config.get_actual_aesthetic_config()).data
 
         return context
 
@@ -201,7 +207,8 @@ class EventGroupDetailView(UserPassesTestMixin, generic.DetailView):
             'bottom_level_iteration', 'display_order')
 
         if self.object.calendar.default_display_config:
-            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                self.object.calendar.default_display_config.get_actual_aesthetic_config()).data
 
         return context
 
@@ -217,7 +224,8 @@ class DateFormatDetailView(UserPassesTestMixin, generic.DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if self.object.calendar.default_display_config:
-            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                self.object.calendar.default_display_config.get_actual_aesthetic_config()).data
         return context
 
 
@@ -235,7 +243,7 @@ class DisplayConfigDetailView(UserPassesTestMixin, generic.DetailView):
         unused_unit_configs = self.object.get_unused_display_unit_configs()
         context['can_add_unit_configs'] = True if len(unused_unit_configs) > 0 else False
 
-        context['aesthetic_config'] = self.object.get_actual_aesthetic_config()
+        context['aesthetic_config'] = AestheticConfigSerializer(self.object.get_actual_aesthetic_config()).data
 
         return context
 
@@ -264,7 +272,7 @@ class CalendarCreateView(UserPassesTestMixin, generic.CreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         world = World.objects.get(pk=self.kwargs['world_key'])
-        context['aesthetic_config'] = world.get_actual_aesthetic_config()
+        context['aesthetic_config'] = AestheticConfigSerializer(world.get_actual_aesthetic_config()).data
         return context
 
     def form_valid(self, form):
@@ -291,7 +299,8 @@ class TimeUnitCreateView(UserPassesTestMixin, generic.CreateView):
         context = super().get_context_data(**kwargs)
         calendar = Calendar.objects.get(pk=self.kwargs['calendar_key'])
         if calendar.default_display_config:
-            context['aesthetic_config'] = calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                calendar.default_display_config.get_actual_aesthetic_config()).data
         return context
 
     def get_form(self, form_class=None):
@@ -325,7 +334,8 @@ class EventCreateView(UserPassesTestMixin, generic.CreateView):
         context = super().get_context_data(**kwargs)
         calendar = Calendar.objects.get(pk=self.kwargs['calendar_key'])
         if calendar.default_display_config:
-            context['aesthetic_config'] = calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                calendar.default_display_config.get_actual_aesthetic_config()).data
         return context
 
     def get_initial(self):
@@ -374,7 +384,8 @@ class EventGroupCreateView(UserPassesTestMixin, generic.CreateView):
         context = super().get_context_data(**kwargs)
         calendar = Calendar.objects.get(pk=self.kwargs['calendar_key'])
         if calendar.default_display_config:
-            context['aesthetic_config'] = calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                calendar.default_display_config.get_actual_aesthetic_config())
         return context
 
     def form_valid(self, form):
@@ -406,7 +417,8 @@ class DateFormatCreateView(UserPassesTestMixin, generic.CreateView):
 
         calendar = Calendar.objects.get(pk=self.kwargs['calendar_key'])
         if calendar.default_display_config:
-            context['aesthetic_config'] = calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                calendar.default_display_config.get_actual_aesthetic_config()).data
 
         return context
 
@@ -431,7 +443,8 @@ class DisplayConfigCreateView(UserPassesTestMixin, generic.CreateView):
         context = super().get_context_data(**kwargs)
         calendar = Calendar.objects.get(pk=self.kwargs['calendar_key'])
         if calendar.default_display_config:
-            context['aesthetic_config'] = calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                calendar.default_display_config.get_actual_aesthetic_config()).data
         return context
 
     def get_form(self, form_class=None):
@@ -512,7 +525,7 @@ class DisplayUnitConfigCreateView(UserPassesTestMixin, generic.CreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         display_config = DisplayConfig.objects.get(pk=self.kwargs['display_config_key'])
-        context['aesthetic_config'] = display_config.get_actual_aesthetic_config()
+        context['aesthetic_config'] = AestheticConfigSerializer(display_config.get_actual_aesthetic_config()).data
         return context
 
     def get_form(self, form_class=None):
@@ -561,7 +574,8 @@ class DateBookmarkCreateView(UserPassesTestMixin, generic.CreateView):
         context = super().get_context_data(**kwargs)
         calendar = Calendar.objects.get(pk=self.kwargs['calendar_key'])
         if calendar.default_display_config:
-            context['aesthetic_config'] = calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                calendar.default_display_config.get_actual_aesthetic_config()).data
         return context
 
     def get_initial(self):
@@ -601,7 +615,7 @@ class WorldUpdateView(UserPassesTestMixin, generic.UpdateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['aesthetic_config'] = self.object.get_actual_aesthetic_config()
+        context['aesthetic_config'] = AestheticConfigSerializer(self.object.get_actual_aesthetic_config()).data
         return context
 
     def form_valid(self, form):
@@ -623,7 +637,8 @@ class CalendarUpdateView(UserPassesTestMixin, generic.UpdateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if self.object.default_display_config:
-            context['aesthetic_config'] = self.object.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                self.object.default_display_config.get_actual_aesthetic_config()).data
         return context
 
     def form_valid(self, form):
@@ -651,7 +666,8 @@ class TimeUnitUpdateView(UserPassesTestMixin, generic.UpdateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if self.object.calendar.default_display_config:
-            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                self.object.calendar.default_display_config.get_actual_aesthetic_config()).data
         return context
 
     def get_form(self, form_class=None):
@@ -685,7 +701,8 @@ class EventUpdateView(UserPassesTestMixin, generic.UpdateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if self.object.calendar.default_display_config:
-            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                self.object.calendar.default_display_config.get_actual_aesthetic_config()).data
         return context
 
     def get_form(self, form_class=None):
@@ -717,7 +734,8 @@ class EventGroupUpdateView(UserPassesTestMixin, generic.UpdateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if self.object.calendar.default_display_config:
-            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                self.object.calendar.default_display_config.get_actual_aesthetic_config()).data
         return context
 
 
@@ -739,7 +757,8 @@ class DateFormatUpdateView(UserPassesTestMixin, generic.UpdateView):
         context['units_and_parents'] = units_and_parents
 
         if self.object.calendar.default_display_config:
-            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                self.object.calendar.default_display_config.get_actual_aesthetic_config()).data
 
         return context
 
@@ -755,7 +774,7 @@ class DisplayConfigUpdateView(UserPassesTestMixin, generic.UpdateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['aesthetic_config'] = self.object.get_actual_aesthetic_config()
+        context['aesthetic_config'] = AestheticConfigSerializer(self.object.get_actual_aesthetic_config()).data
         return context
 
     def get_form(self, form_class=None):
@@ -784,7 +803,7 @@ class DisplayUnitConfigUpdateView(UserPassesTestMixin, generic.UpdateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['aesthetic_config'] = self.object.get_actual_aesthetic_config()
+        context['aesthetic_config'] = AestheticConfigSerializer(self.object.get_actual_aesthetic_config()).data
         return context
 
     def get_form(self, form_class=None):
@@ -852,7 +871,8 @@ class DateBookmarkUpdateView(UserPassesTestMixin, generic.UpdateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if self.object.calendar.default_display_config:
-            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                self.object.calendar.default_display_config.get_actual_aesthetic_config()).data
         return context
 
     def get_success_url(self):
@@ -875,7 +895,7 @@ class WorldDeleteView(UserPassesTestMixin, generic.DeleteView):
         # no possible warnings right now but leaving this here for potential future use
         context['warnings'] = warnings
 
-        context['aesthetic_config'] = self.object.get_actual_aesthetic_config()
+        context['aesthetic_config'] = AestheticConfigSerializer(self.object.get_actual_aesthetic_config()).data
 
         return context
 
@@ -899,7 +919,8 @@ class CalendarDeleteView(UserPassesTestMixin, generic.DeleteView):
         context['warnings'] = warnings
 
         if self.object.default_display_config:
-            context['aesthetic_config'] = self.object.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                self.object.default_display_config.get_actual_aesthetic_config()).data
 
         return context
 
@@ -937,7 +958,8 @@ class TimeUnitDeleteView(UserPassesTestMixin, generic.DeleteView):
         context['warnings'] = warnings
 
         if self.object.calendar.default_display_config:
-            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                self.object.calendar.default_display_config.get_actual_aesthetic_config()).data
 
         return context
 
@@ -972,7 +994,8 @@ class EventDeleteView(UserPassesTestMixin, generic.DeleteView):
         context['warnings'] = warnings
 
         if self.object.calendar.default_display_config:
-            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                self.object.calendar.default_display_config.get_actual_aesthetic_config()).data
 
         return context
 
@@ -1000,7 +1023,8 @@ class EventGroupDeleteView(UserPassesTestMixin, generic.DeleteView):
         context['warnings'] = warnings
 
         if self.object.calendar.default_display_config:
-            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                self.object.calendar.default_display_config.get_actual_aesthetic_config()).data
 
         return context
 
@@ -1049,7 +1073,8 @@ class DateFormatDeleteView(UserPassesTestMixin, generic.DeleteView):
         context['warnings'] = warnings
 
         if self.object.calendar.default_display_config:
-            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                self.object.calendar.default_display_config.get_actual_aesthetic_config()).data
 
         return context
 
@@ -1083,7 +1108,7 @@ class DisplayUnitConfigDeleteView(UserPassesTestMixin, generic.DeleteView):
                             equivalent_page + "\".")
         context['warnings'] = warnings
 
-        context['aesthetic_config'] = self.object.get_actual_aesthetic_config()
+        context['aesthetic_config'] = AestheticConfigSerializer(self.object.get_actual_aesthetic_config()).data
 
         return context
 
@@ -1113,7 +1138,8 @@ class DateBookmarkDeleteView(UserPassesTestMixin, generic.DeleteView):
         context['warnings'] = warnings
 
         if self.object.calendar.default_display_config:
-            context['aesthetic_config'] = self.object.calendar.default_display_config.get_actual_aesthetic_config()
+            context['aesthetic_config'] = AestheticConfigSerializer(
+                self.object.calendar.default_display_config.get_actual_aesthetic_config()).data
 
         return context
 

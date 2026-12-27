@@ -28,21 +28,11 @@ export default function CalendarPage({ timeUnit, subUnit, iteration, displayConf
     );
 
     // apply aesthetic config
-    document.documentElement.style.setProperty("--page_header_back_color", calendarPage.aesthetic_config.page_header_back_color);
-    document.documentElement.style.setProperty("--page_header_text_color", calendarPage.aesthetic_config.page_header_text_color);
-    document.documentElement.style.setProperty("--page_body_back_color", calendarPage.aesthetic_config.page_body_back_color);
-    document.documentElement.style.setProperty("--page_body_header_text_color", calendarPage.aesthetic_config.page_body_header_text_color);
-    document.documentElement.style.setProperty("--page_body_body_text_color", calendarPage.aesthetic_config.page_body_body_text_color);
-    document.documentElement.style.setProperty("--page_body_header_link_color", calendarPage.aesthetic_config.page_body_header_link_color);
-    document.documentElement.style.setProperty("--page_body_body_link_color", calendarPage.aesthetic_config.page_body_body_link_color);
-    document.documentElement.style.setProperty("--calendar_back_color", calendarPage.aesthetic_config.calendar_back_color);
-    document.documentElement.style.setProperty("--calendar_label_back_color", calendarPage.aesthetic_config.calendar_label_back_color);
-    document.documentElement.style.setProperty("--calendar_label_text_color", calendarPage.aesthetic_config.calendar_label_text_color);
-    document.documentElement.style.setProperty("--calendar_label_link_color", calendarPage.aesthetic_config.calendar_label_link_color);
-    document.documentElement.style.setProperty("--calendar_item_back_color", calendarPage.aesthetic_config.calendar_item_back_color);
-    document.documentElement.style.setProperty("--calendar_item_header_text_color", calendarPage.aesthetic_config.calendar_item_header_text_color);
-    document.documentElement.style.setProperty("--calendar_item_body_text_color", calendarPage.aesthetic_config.calendar_item_body_text_color);
-    document.documentElement.style.setProperty("--calendar_loading_icon_color", calendarPage.aesthetic_config.calendar_loading_icon_color);
+    // relies on utils.js having run; we can't export and import the function b/c Django template needs to use it too
+    // the only way to have the template import a function is in a "module" script block which causes the CSS to stutter
+    if (typeof applyAestheticConfig === "function") {
+        applyAestheticConfig(calendarPage.aesthetic_config);
+    }
 
     let pageNameRow = <PageNameRow displayName={calendarPage.page_header} instancePageLink={calendarPage.header_link} />;
 
