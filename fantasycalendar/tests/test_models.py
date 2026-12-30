@@ -688,6 +688,19 @@ class TimeUnitModelTests(TestCase):
         self.assertEqual(time_unit.get_first_base_unit_instance_iteration_at_iteration(15), 421)
         self.assertEqual(time_unit.get_first_base_unit_instance_iteration_at_iteration(16), 452)
 
+    def test_get_first_base_unit_instance_iteration_at_iteration_with_multiple_decimal_lengths(self):
+        """
+        The first two months have 30 and 29 days. Each gains a day
+        on its second occurrence.
+        """
+        world = World.objects.create()
+        calendar = Calendar.objects.create(world=world)
+        base_time_unit = TimeUnit.objects.create(calendar=calendar)
+        time_unit = TimeUnit.objects.create(calendar=calendar, base_unit=base_time_unit, length_cycle='30.5 29.5')
+        self.assertEqual(time_unit.get_first_base_unit_instance_iteration_at_iteration(3), 60)
+        self.assertEqual(time_unit.get_first_base_unit_instance_iteration_at_iteration(4), 91)
+        self.assertEqual(time_unit.get_first_base_unit_instance_iteration_at_iteration(5), 121)
+
     def test_get_first_base_unit_instance_iteration_at_iterations_with_iteration_one(self):
         """
         get_first_base_unit_instance_iteration_at_iterations() returns
@@ -740,6 +753,18 @@ class TimeUnitModelTests(TestCase):
         time_unit = TimeUnit.objects.create(calendar=calendar, base_unit=base_time_unit, length_cycle='31 28.25 31 30')
         self.assertEqual(time_unit.get_first_base_unit_instance_iteration_at_iterations(
             [13, 14, 15, 16]), [361, 392, 421, 452])
+
+    def test_get_first_base_unit_instance_iteration_at_iterations_with_multiple_decimal_lengths(self):
+        """
+        The first month gains a day every second cycle and the second
+        month gains a day every fourth cycle.
+        """
+        world = World.objects.create()
+        calendar = Calendar.objects.create(world=world)
+        base_time_unit = TimeUnit.objects.create(calendar=calendar)
+        time_unit = TimeUnit.objects.create(calendar=calendar, base_unit=base_time_unit, length_cycle='30.5 29.25')
+        self.assertEqual(time_unit.get_first_base_unit_instance_iteration_at_iterations(
+            [1, 2, 3, 4, 5, 6, 7, 8, 9]), [1, 31, 60, 91, 120, 150, 179, 210, 240])
 
     def test_get_first_bottom_level_iteration_at_iteration_with_bottom_level_unit(self):
         """
@@ -1066,6 +1091,21 @@ class TimeUnitModelTests(TestCase):
         self.assertEqual(time_unit.get_iteration_at_bottom_level_iteration(121), 2)
         self.assertEqual(time_unit.get_iteration_at_bottom_level_iteration(481), 4)
         self.assertEqual(time_unit.get_iteration_at_bottom_level_iteration(482), 5)
+
+    def test_get_iteration_at_bottom_level_iteration_with_multiple_decimal_lengths(self):
+        """
+        Two months of 30.5 and 29.5 days make a 59-day year followed
+        by a 61-day year.
+        """
+        world = World.objects.create()
+        calendar = Calendar.objects.create(world=world)
+        day = TimeUnit.objects.create(calendar=calendar)
+        month = TimeUnit.objects.create(calendar=calendar, base_unit=day, length_cycle='30.5 29.5')
+        year = TimeUnit.objects.create(calendar=calendar, base_unit=month, length_cycle='2')
+        self.assertEqual(year.get_iteration_at_bottom_level_iteration(59), 1)
+        self.assertEqual(year.get_iteration_at_bottom_level_iteration(60), 2)
+        self.assertEqual(year.get_iteration_at_bottom_level_iteration(120), 2)
+        self.assertEqual(year.get_iteration_at_bottom_level_iteration(121), 3)
 
 
 class DateFormatModelTests(TestCase):

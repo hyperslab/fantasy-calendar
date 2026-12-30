@@ -404,13 +404,7 @@ class TimeUnit(models.Model):
 
         Always returns 1 when the iteration value is 1.
         """
-        length_cycle = self.get_length_cycle()
-        number_of_complete_cycles = int((iteration - 1) / len(length_cycle))
-        current_cycle_completed_instances = (iteration - 1) % len(length_cycle)
-        base_iteration = number_of_complete_cycles * sum(length_cycle)
-        for i in range(current_cycle_completed_instances):
-            base_iteration += length_cycle[i]
-        return int(base_iteration) + 1
+        return self.get_first_base_unit_instance_iteration_at_iterations([iteration])[0]
 
     def get_first_base_unit_instance_iteration_at_iterations(self, iterations: list[int]) -> list[int]:
         """
@@ -430,12 +424,13 @@ class TimeUnit(models.Model):
         length_cycle = self.get_length_cycle()
         base_iterations = list()
         for iteration in iterations:
-            number_of_complete_cycles = int((iteration - 1) / len(length_cycle))
-            current_cycle_completed_instances = (iteration - 1) % len(length_cycle)
-            base_iteration = number_of_complete_cycles * sum(length_cycle)
-            for i in range(current_cycle_completed_instances):
-                base_iteration += length_cycle[i]
-            base_iterations.append(int(base_iteration) + 1)
+            complete_cycles, position = divmod(iteration - 1, len(length_cycle))
+            base_iteration = 1
+            for i, length in enumerate(length_cycle):
+                # Each position in the cycle accumulates its own leap units.
+                occurrences = complete_cycles + 1 if i < position else complete_cycles
+                base_iteration += int(length * occurrences)
+            base_iterations.append(base_iteration)
         return base_iterations
 
     def get_base_unit_instances(self, iteration: int = 1) -> list[tuple[str, int]]:
@@ -851,10 +846,13 @@ class TimeUnit(models.Model):
             current_cycle = TimeUnit.expand_length_cycle(current_cycle)
             lower_cycle = []
             base_cycle = current_unit.base_unit.get_length_cycle()
+            # Resolve independent leap units before combining base lengths into larger units.
+            if sum(1 for length in base_cycle if length % 1) > 1:
+                base_cycle = TimeUnit.expand_length_cycle(base_cycle)
             base_cycle_location = 0
             while True:
                 for current_length in current_cycle:
-                    lower_length = 0
+                    lower_length = Decimal(0)
                     for _ in range(current_length):
                         lower_length += base_cycle[base_cycle_location]
                         base_cycle_location += 1
